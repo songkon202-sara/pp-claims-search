@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ระบบค้นหาข้อมูลเบิกจ่าย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0e1620);--card:light-dark(#fff,#16212e);--ink:light-dark(#14202b,#e6edf4);--mute:light-dark(#5a6878,#93a3b5);--line:light-dark(#dbe2ea,#263445);--navy:light-dark(#1f4e79,#7fb2e5);--band:#1f4e79;--blue:light-dark(#2e75b6,#8cc0f0);--hl:light-dark(#ffd84a,#6b5a12);--chip:light-dark(#e8eff7,#1d2b3b);--warn:light-dark(#fff6d6,#3a3112);--warnb:light-dark(#e6c34a,#8a7320);--bad:light-dark(#b42318,#ff9b8f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
+.b{min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+.b.p{background:var(--navy);border-color:var(--navy);color:var(--card)}
+.b.sm{min-height:36px;padding:0 10px;font-size:14px}
+.note{font-size:13.5px;color:var(--mute)}
+[hidden]{display:none!important}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* หน้าเข้าสู่ระบบ */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--band)}
+.gate .box{background:var(--card);border-radius:16px;padding:30px 28px;width:min(440px,100%);box-shadow:0 20px 60px #0004}
+.gate h1{margin:0 0 4px;font-size:28px;line-height:1.15;color:var(--navy)}
+.gate p{margin:6px 0 18px;color:var(--mute)}
+.gate label{display:block;font-weight:600;margin-bottom:6px}
+.gate input{width:100%;height:50px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:17px}
+.gate .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.gate .row .b{flex:1}
+.msg{margin-top:14px;padding:10px 12px;border-radius:9px;background:var(--chip);font-size:15px}
+.msg.err{background:light-dark(#fde8e6,#3b1714);color:var(--bad)}
+
+/* ส่วนหัว */
+.top{background:var(--band);color:#fff;padding:16px max(4vw,16px) 22px}
+.top .in{max-width:1240px;margin:auto}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bar h1{margin:0;font-size:clamp(22px,3vw,32px);line-height:1.1;font-weight:800;flex:1 1 auto}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfe0f1}
+.who .b{background:transparent;color:#fff;border-color:#4b7aa6;min-height:36px}
+.home{color:#fff;text-decoration:none;font-weight:700;border:1px solid #4b7aa6;border-radius:9px;padding:6px 12px;min-height:40px;display:inline-flex;align-items:center}
+.home:hover{background:#ffffff1a}
+.top .sub{margin:-4px 0 0;color:#cfe0f1;font-size:15px}
+/* หน้าแรก: เมนูเลือกส่วน */
+.hub{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.card{display:grid;grid-template-rows:auto auto 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;color:var(--ink);min-height:170px;transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 28px #1f4e7926;border-color:var(--blue)}
+.card .ic{width:48px;height:48px;border-radius:12px;background:var(--band);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.card b{font-size:20px;color:var(--navy);margin-top:6px}
+.card span:last-child{color:var(--mute);font-size:15px;line-height:1.5}
+.card.adm .ic{background:#5a6878}
+.sbox{display:flex;gap:8px;flex-wrap:wrap}
+.sbox input{flex:1 1 320px;height:54px;border-radius:10px;border:0;padding:0 18px;font-size:18px;background:#fff;color:#14202b}
+.sbox select{height:54px;border-radius:10px;border:0;padding:0 12px;background:#163b5d;color:#fff;font-size:16px;max-width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid #4b7aa6;background:transparent;color:#e6f0fa;border-radius:999px;padding:6px 13px;min-height:38px;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:#fff;color:#1f4e79;border-color:#fff;font-weight:700}
+@media(max-width:600px){.sbox input{flex-basis:100%}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px}.chip{flex:none}.sbox select{flex:1}}
+
+/* รายการ + รายละเอียด */
+.wrap{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 90px;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start}
+.meta{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:15px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;max-height:calc(100vh - 40px);overflow:auto;position:sticky;top:12px}
+.it{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 14px;cursor:pointer}
+.it:hover{background:var(--chip)}.it[aria-current=true]{background:var(--chip);box-shadow:inset 4px 0 0 var(--navy)}
+.it .no{font-weight:800;color:var(--navy);font-size:15px}
+.it .t{font-size:15.5px;line-height:1.4}.it .t small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.it .pr{font-weight:700;white-space:nowrap;font-size:15px}
+.wdot{color:#b88a00;font-weight:800}
+.empty{padding:28px 18px;color:var(--mute)}
+.det{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dh{padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.dh .k{color:var(--blue);font-weight:700;font-size:14px}
+.dh h2{margin:4px 0 6px;font-size:clamp(21px,2.3vw,28px);line-height:1.25;color:var(--navy);text-wrap:balance}
+.dh .ds{color:var(--mute);margin:0;white-space:pre-line;font-size:15px}
+.fig3{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:end;margin-top:14px}
+.price{font-size:clamp(34px,4vw,46px);font-weight:800;line-height:1}.price span{font-size:18px;font-weight:600;margin-inline-start:6px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+.warn{margin:0;padding:14px 22px;background:var(--warn);border-bottom:1px solid var(--warnb)}
+.warn b{display:block;margin-bottom:4px}.warn ul{margin:0;padding-inline-start:20px}.warn li{font-size:15px;margin:3px 0}
+.sec{padding:16px 22px;border-bottom:1px solid var(--line)}
+.sec h3{margin:0 0 8px;font-size:17px;color:var(--navy)}
+.txt{white-space:pre-wrap;font-size:15.5px;line-height:1.75}
+.c{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em;background:var(--chip);border:0;border-radius:5px;padding:2px 6px;cursor:pointer;color:var(--navy)}
+.c:hover{background:var(--hl);color:var(--ink)}
+.cg{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;align-items:start}
+.cg dt{font-weight:700;font-size:14px;color:var(--mute);padding-top:3px}.cg dd{margin:0;display:flex;flex-wrap:wrap;gap:5px}
+pre{margin:0;background:light-dark(#0f1b27,#0a121a);color:#d8e6f3;border-radius:9px;padding:14px;font:13px/1.55 "IBM Plex Mono",monospace;max-height:420px}
+details summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:32px}
+.nt{border-top:1px solid var(--line);padding:10px 0}.nt:first-child{border:0}
+.nt .h{font-size:13.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.nt p{margin:3px 0 0;white-space:pre-wrap}
+textarea{width:100%;min-height:80px;border-radius:9px;border:1px solid var(--line);background:var(--bg);padding:10px;font-size:16px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.list{position:static;max-height:46vh}}
+@media(max-width:520px){.cg{grid-template-columns:minmax(0,1fr)}}
+
+/* ตะกร้า */
+.cart{position:fixed;inset-inline-end:16px;bottom:16px;z-index:5;background:var(--band);color:#fff;border-radius:14px;box-shadow:0 8px 30px #0005;width:min(380px,calc(100vw - 32px))}
+.cart>button{width:100%;min-height:52px;background:none;border:0;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 16px;cursor:pointer;font-weight:700}
+.cart .body{padding:0 16px 14px;max-height:50vh;overflow:auto}
+.cart .row{display:grid;grid-template-columns:minmax(0,1fr) auto 32px;gap:8px;align-items:center;border-top:1px solid #ffffff2a;padding:7px 0;font-size:14.5px}
+.cart .row button{background:none;border:0;color:#cfe0f1;cursor:pointer;font-size:18px;min-height:32px}
+.cart .tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;border-top:2px solid #fff6;padding-top:8px;margin-top:4px}
+.cart .act{display:flex;gap:8px;margin-top:10px}.cart .act button{flex:1;min-height:42px;border-radius:8px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;cursor:pointer}
+
+/* ผู้ดูแล */
+.admin{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 60px;display:grid;gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel h2{margin:0 0 10px;font-size:20px;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{background:var(--band);color:#fff;text-align:start;padding:7px 10px;font-weight:600}
+td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:middle}
+td.num{text-align:end;white-space:nowrap}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--chip)}
+.pill.pending{background:var(--warn);color:light-dark(#7a5a00,#ffd84a)}.pill.rejected{color:var(--bad)}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td.num{text-align:start}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<div id="loading" class="gate"><div class="box"><h1>ค้นหากิจกรรมเบิกจ่าย PP</h1><p>กำลังโหลด…</p></div></div>
+
+<section id="login" class="gate" hidden>
+  <form class="box" id="loginForm">
+    <h1>ค้นหากิจกรรมเบิกจ่าย PP</h1>
+    <p id="unitName">สำหรับเจ้าหน้าที่ · เข้าสู่ระบบด้วยอีเมล ระบบจะส่งลิงก์เข้าใช้งานไปให้ ไม่ต้องตั้งรหัสผ่าน</p>
+    <div id="stepEmail">
+      <label for="email">อีเมล</label>
+      <input id="email" type="email" autocomplete="email" required placeholder="name@example.com">
+      <div class="row"><button class="b p" type="submit" id="sendBtn">ส่งลิงก์เข้าสู่ระบบ</button></div>
+    </div>
+    <div id="stepCode" hidden>
+      <label for="code">ถ้าอีเมลมีรหัส 6 หลัก พิมพ์ที่นี่ได้ (หรือกดลิงก์ในอีเมล)</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+      <div class="row"><button class="b p" type="button" id="verifyBtn">ยืนยันรหัส</button><button class="b" type="button" id="backBtn">เปลี่ยนอีเมล</button></div>
+    </div>
+    <div class="msg" id="loginMsg" hidden></div>
+  </form>
+</section>
+
+<section id="waiting" class="gate" hidden>
+  <div class="box">
+    <h1 id="waitTitle">รอผู้ดูแลอนุมัติ</h1>
+    <p id="waitText">บัญชีของคุณถูกสร้างแล้ว ผู้ดูแลระบบจะตรวจสอบและอนุมัติให้ใช้งาน เมื่ออนุมัติแล้วกด "ตรวจสถานะอีกครั้ง"</p>
+    <p class="note" id="waitEmail"></p>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="b p" id="recheck">ตรวจสถานะอีกครั้ง</button><button class="b" data-logout>ออกจากระบบ</button></div>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top"><div class="in">
+    <div class="bar">
+      <a class="home" id="homeBtn" href="#home" hidden>← หน้าแรก</a>
+      <h1 id="pageTitle">ระบบค้นหาข้อมูลเบิกจ่าย</h1>
+      <div class="who"><span id="whoName"></span><button class="b" data-logout>ออกจากระบบ</button></div>
+    </div>
+    <p class="sub" id="hubSub">เลือกส่วนที่ต้องการค้นหา</p>
+    <form class="sbox" id="sf" role="search">
+      <input id="q" type="search" autocomplete="off" placeholder="เช่น ฝากครรภ์, Z340, 36350, HPV, วัคซีน, CHD001" aria-label="คำค้น">
+      <select id="doc" aria-label="เอกสาร" hidden></select>
+      <select id="sort" aria-label="เรียงลำดับ">
+        <option value="rel">เรียงตามความตรง</option><option value="n">ตามลำดับในคู่มือ</option>
+        <option value="pa">ราคาน้อย → มาก</option><option value="pd">ราคามาก → น้อย</option>
+      </select>
+    </form>
+    <div class="chips" id="chips"></div>
+  </div></header>
+
+  <main id="hubView" class="hub" hidden>
+    <a class="card" href="#pp"><span class="ic">PP</span><b>กิจกรรมเบิกจ่าย PP</b><span>104 กิจกรรม จากคู่มือ PP + API 13Plus ของ สปสช. · เงื่อนไข ราคา ตัวอย่าง JSON</span></a>
+    <a class="card" href="services.html#prices"><span class="ic">฿</span><b>ราคา / รหัสบริการ</b><span>อัตรากรมบัญชีกลาง ว.177 · Service Catalog · OP Anywhere ทันตกรรม · ค้นด้วยชื่อหรือรหัส ADP / TMLT / ICD</span></a>
+    <a class="card" href="services.html#vaccines"><span class="ic">Vx</span><b>รหัสวัคซีน</b><span>รหัสวัคซีนในแผนงานสร้างเสริมภูมิคุ้มกันโรค · กลุ่มอายุ · ICD-10-TM</span></a>
+    <a class="card" href="services.html#refs"><span class="ic">#</span><b>รหัสอ้างอิง</b><span>หมวดค่าใช้จ่าย ↔ TYPE ↔ e-Claim · รหัสประเภทบุคลากร</span></a>
+    <a class="card adm" href="#admin" id="adminCard" hidden><span class="ic">⚙</span><b>ผู้ดูแลระบบ</b><span>อนุมัติผู้ใช้ · กำหนดบทบาท · คำค้นที่ค้นไม่เจอ</span></a>
+  </main>
+
+  <main id="searchView" hidden>
+    <div class="wrap">
+      <div class="meta"><span id="count">กำลังโหลด…</span><span id="codehit"></span></div>
+      <nav class="list" id="list" aria-label="ผลการค้นหา"></nav>
+      <article class="det" id="det" aria-live="polite"><div class="empty">เลือกกิจกรรมจากรายการ</div></article>
+    </div>
+  </main>
+
+  <main id="adminView" class="admin" hidden>
+    <section class="panel">
+      <h2>ผู้ใช้งาน</h2>
+      <p class="note">ผู้สมัครใหม่จะอยู่ในสถานะ "รออนุมัติ" และยังค้นหาไม่ได้จนกว่าจะอนุมัติ · ผู้แก้ไข = แก้ข้อมูลกิจกรรมได้ (ระยะถัดไป)</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>อีเมล</th><th>ชื่อ</th><th>สถานะ</th><th>บทบาท</th><th>สมัครเมื่อ</th><th>จัดการ</th></tr></thead><tbody id="users"></tbody></table></div>
+    </section>
+    <section class="panel">
+      <h2>คำค้นยอดนิยม 30 วัน</h2>
+      <p class="note">คำที่ "ไม่พบ" บ่อย บอกว่าควรเพิ่มเอกสารหรือคำค้นอะไร</p>
+      <div class="scroll"><table class="stack"><thead><tr><th>คำค้น</th><th>จำนวนครั้ง</th><th>ไม่พบผลลัพธ์</th><th>ล่าสุด</th></tr></thead><tbody id="stats"></tbody></table></div>
+    </section>
+  </main>
+
+  <aside class="cart" id="cart" hidden></aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const C = window.APP_CONFIG || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const baht = v => v == null ? '—' : Number(v).toLocaleString('th-TH');
+const show = id => ['loading','login','waiting','app'].forEach(x => $('#' + x).hidden = x !== id);
+const TYPE = {ICD10:'ICD-10', ICD9CM:'ICD-9-CM', ICD10TM:'ICD-10-TM', CSMBS:'CSMBS', TMLT:'TMLT', TMT:'TMT (ยา)', NHSO:'NHSO', OTHER:'อื่น ๆ'};
+
+if (!window.supabase || !C.SUPABASE_URL || C.SUPABASE_URL.includes('YOUR-PROJECT')) {
+  show('loading');
+  $('#loading .box p').innerHTML = !window.supabase ? 'โหลดไลบรารี Supabase ไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ต' : 'ยังไม่ได้ตั้งค่า: แก้ไฟล์ <code>config.js</code> ใส่ SUPABASE_URL และ SUPABASE_ANON_KEY';
+  throw new Error('config');
+}
+const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, {auth: {flowType: 'implicit', persistSession: true, detectSessionInUrl: true}});
+if (C.UNIT_NAME) $('#unitName').textContent = `สำหรับเจ้าหน้าที่ ${C.UNIT_NAME} · เข้าสู่ระบบด้วยอีเมล ระบบจะส่งลิงก์เข้าใช้งานไปให้ ไม่ต้องตั้งรหัสผ่าน`;
+
+let me = null, cats = [], cat = 'all', docId = null, results = [], cur = null, cart = [], cartOpen = false, started = false;
+try { cat = localStorage.getItem('ppcat') || 'all'; } catch (e) {}
+
+// ---------- เข้าสู่ระบบ ----------
+const loginMsg = (t, bad) => { const m = $('#loginMsg'); m.hidden = !t; m.textContent = t || ''; m.className = 'msg' + (bad ? ' err' : ''); };
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#email').value.trim(); if (!email) return;
+  $('#sendBtn').disabled = true; loginMsg('กำลังส่ง…');
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+  $('#sendBtn').disabled = false;
+  if (error) return loginMsg(/rate|seconds/i.test(error.message) ? 'ขอลิงก์ถี่เกินไป รอสักครู่แล้วลองใหม่' : 'ส่งไม่สำเร็จ: ' + error.message, true);
+  $('#stepEmail').hidden = true; $('#stepCode').hidden = false;
+  loginMsg(`ส่งลิงก์ไปที่ ${email} แล้ว เปิดอีเมลแล้วกดลิงก์ (ดูในโฟลเดอร์ Spam ด้วย)`);
+});
+$('#verifyBtn').addEventListener('click', async () => {
+  const token = $('#code').value.trim(); if (!token) return;
+  const { error } = await sb.auth.verifyOtp({ email: $('#email').value.trim(), token, type: 'email' });
+  if (error) loginMsg('รหัสไม่ถูกต้องหรือหมดอายุ', true);
+});
+$('#backBtn').addEventListener('click', () => { $('#stepEmail').hidden = false; $('#stepCode').hidden = true; loginMsg(''); });
+document.addEventListener('click', async e => { if (e.target.closest('[data-logout]')) { await sb.auth.signOut(); location.hash = ''; } });
+$('#recheck').addEventListener('click', () => route());
+
+async function route() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { me = null; return show('login'); }
+  const { data, error } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  if (error || !data) { show('waiting'); $('#waitTitle').textContent = 'กำลังสร้างบัญชี'; $('#waitText').textContent = 'ลองกด "ตรวจสถานะอีกครั้ง" ในอีกสักครู่'; return; }
+  me = data;
+  if (me.status !== 'approved') {
+    show('waiting');
+    $('#waitTitle').textContent = me.status === 'rejected' ? 'บัญชีนี้ไม่ได้รับอนุญาต' : 'รอผู้ดูแลอนุมัติ';
+    $('#waitText').textContent = me.status === 'rejected' ? 'ติดต่อผู้ดูแลระบบหากคิดว่าผิดพลาด' : 'บัญชีของคุณถูกสร้างแล้ว ผู้ดูแลระบบจะตรวจสอบและอนุมัติให้ใช้งาน เมื่ออนุมัติแล้วกด "ตรวจสถานะอีกครั้ง"';
+    $('#waitEmail').textContent = 'อีเมล: ' + me.email; return;
+  }
+  show('app');
+  $('#whoName').textContent = (me.full_name || me.email) + (me.role === 'admin' ? ' · ผู้ดูแล' : me.role === 'editor' ? ' · ผู้แก้ไข' : '');
+  $('#adminCard').hidden = me.role !== 'admin';
+  if (!started) { started = true; start(); }
+  view();
+}
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') { if (ev === 'SIGNED_OUT') started = false; route(); } });
+
+// ---------- ค้นหา ----------
+async function start() {
+  const [{ data: c }, { data: docs }] = await Promise.all([
+    sb.from('categories').select('*').order('sort'), sb.from('documents').select('id,title,version').order('id')]);
+  cats = [['all', 'ทั้งหมด'], ...(c || []).map(x => [x.slug, x.label])];
+  if (!cats.some(x => x[0] === cat)) cat = 'all';
+  if ((docs || []).length > 1) {
+    $('#doc').hidden = false;
+    $('#doc').innerHTML = '<option value="">ทุกเอกสาร</option>' + docs.map(d => `<option value="${esc(d.id)}">${esc(d.title)} ${esc(d.version || '')}</option>`).join('');
+  }
+  chips(); await search(); await loadCart();
+  const m = location.hash.match(/^#a(\d+)$/); if (m) open(+m[1], false);
+}
+// ---------- หน้าแรก / สลับส่วน (#home · #pp · #a123 · #admin) ----------
+function view() {
+  const h = location.hash;
+  const v = /^#(pp|a\d+)$/.test(h) ? 'pp' : h === '#admin' && me?.role === 'admin' ? 'admin' : 'hub';
+  $('#hubView').hidden = v !== 'hub'; $('#searchView').hidden = v !== 'pp'; $('#adminView').hidden = v !== 'admin';
+  $('#sf').hidden = $('#chips').hidden = v !== 'pp'; $('#hubSub').hidden = v !== 'hub'; $('#homeBtn').hidden = v === 'hub';
+  $('#cart').style.display = v === 'pp' ? '' : 'none';
+  $('#pageTitle').textContent = { hub: 'ระบบค้นหาข้อมูลเบิกจ่าย', pp: 'ค้นหากิจกรรมเบิกจ่าย PP', admin: 'ผู้ดูแลระบบ' }[v];
+  document.title = $('#pageTitle').textContent;
+  if (v === 'admin') loadAdmin();
+  if (v === 'pp') setTimeout(() => $('#q').focus({ preventScroll: true }), 0);
+}
+function chips() {
+  $('#chips').innerHTML = cats.map(([k, l]) => `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${k === cat}">${esc(l)}</button>`).join('');
+}
+const terms = () => $('#q').value.trim().split(/\s+/).filter(Boolean);
+function hl(text, T) {                                              // แยกข้อความดิบก่อน แล้วค่อย escape ทีละส่วน
+  if (!T.length) return esc(text);
+  const re = new RegExp('(' + T.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  return String(text ?? '').split(re).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
+}
+let seq = 0, logTimer;
+async function search() {
+  const my = ++seq, q = $('#q').value.trim();
+  const { data, error } = await sb.rpc('search_activities', { q, cat: cat === 'all' ? null : cat, doc: docId });
+  if (my !== seq) return;                                          // มีการพิมพ์ใหม่แล้ว ทิ้งผลเก่า
+  if (error) { $('#count').textContent = 'ค้นหาไม่สำเร็จ: ' + error.message; return; }
+  results = data || []; render();
+  clearTimeout(logTimer);
+  if (q.length >= 2) logTimer = setTimeout(() => sb.from('search_logs').insert({ q: q.slice(0, 200), result_count: results.length }).then(() => {}), 1500);
+}
+function render() {
+  const T = terms(), srt = $('#sort').value;
+  const R = [...results];
+  const by = { n: (a, b) => a.document_id - b.document_id || a.no - b.no, pa: (a, b) => (a.price_value ?? 1e9) - (b.price_value ?? 1e9), pd: (a, b) => (b.price_value ?? -1) - (a.price_value ?? -1) };
+  if (by[srt]) R.sort(by[srt]);
+  $('#count').textContent = `พบ ${R.length} กิจกรรม`;
+  const exact = R.filter(r => r.matched_codes && r.matched_codes.length);
+  const codeT = T.filter(t => /^[a-z]{0,4}_?[a-z0-9_]*\d{2,}$/i.test(t));
+  $('#codehit').textContent = codeT.length ? (exact.length ? `รหัส ${codeT.join(', ').toUpperCase()} ตรงทั้งตัวใน ${exact.length} กิจกรรม` : `ไม่พบรหัส ${codeT.join(', ').toUpperCase()} แบบตรงทั้งตัว (แสดงผลที่มีคำนี้อยู่ในข้อความ)`) : '';
+  $('#list').innerHTML = R.length ? R.map(a => `<button class="it" data-id="${a.id}" aria-current="${cur && cur.id === a.id}"><span class="no">${a.no}</span><span class="t">${hl(a.title, T)}<small>หน้า ${esc(a.page)} · ${esc((cats.find(c => c[0] === a.category) || [, ''])[1])}${a.has_warning ? ' · <span class="wdot">⚠ มีข้อควรระวัง</span>' : ''}</small></span><span class="pr">${baht(a.price_value)} ฿</span></button>`).join('')
+    : '<div class="empty">ไม่พบกิจกรรมที่ตรงกับคำค้น ลองพิมพ์คำสั้นลง หรือเลือกหมวด "ทั้งหมด"</div>';
+  if (R.length && (!cur || !R.some(r => r.id === cur.id))) open(R[0].id, false);
+}
+function codesIn(text, T) {
+  return hl(text, T).replace(/(^|[^A-Za-z0-9_<\/="#&;])([A-Z]{2,}_[A-Z0-9_]+|[A-Z]{3}\d{3}|[A-Z]\d{2,4}|\d{4,7})(?![A-Za-z0-9_])/g,
+    (m, p, c) => `${p}<button type="button" class="c" data-c="${c}" title="ค้นหารหัส ${c}">${c}</button>`);
+}
+async function open(id, scroll = true) {
+  const [{ data: a }, { data: codes }, { data: notes }] = await Promise.all([
+    sb.from('activities').select('*').eq('id', id).maybeSingle(),
+    sb.from('activity_codes').select('code,code_type').eq('activity_id', id).order('code'),
+    sb.from('notes').select('*').eq('activity_id', id).order('created_at', { ascending: false })]);
+  if (!a) return;
+  cur = a; const T = terms();
+  if (!$('#searchView').hidden) try { history.replaceState(null, '', '#a' + a.id); } catch (e) {}
+  document.querySelectorAll('.it').forEach(b => b.setAttribute('aria-current', +b.dataset.id === a.id));
+  const groups = {}; (codes || []).forEach(c => (groups[c.code_type] ||= []).push(c.code));
+  const inC = cart.some(x => x.activity_id === a.id);
+  const W = Array.isArray(a.warnings) ? a.warnings : [];
+  $('#det').innerHTML = `
+  <div class="dh"><div class="k">กิจกรรมที่ ${a.no} · คู่มือหน้า ${esc(a.page)}</div>
+    <h2>${esc(a.title)}</h2>${a.descr ? `<p class="ds">${esc(a.descr)}</p>` : ''}
+    <div class="fig3"><div class="price">${baht(a.price_value)}<span>บาท</span></div>
+      ${a.price_text && !/^\d+\s*บาท$/.test(a.price_text) ? `<div class="note">ตามคู่มือ: ${esc(a.price_text)}</div>` : ''}
+      <div class="btns"><button class="b p" id="add">${inC ? '✓ อยู่ในรายการแล้ว' : '+ เพิ่มในรายการเบิก'}</button><button class="b" id="cpy">คัดลอกสรุป</button></div></div></div>
+  ${W.length ? `<div class="warn"><b>⚠ ข้อควรระวัง: คู่มือต้นฉบับมีจุดที่ขัดกันเอง (${W.length})</b><ul>${W.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
+  <div class="sec"><h3>เงื่อนไขการเบิก / รหัสที่ใช้</h3><div class="txt">${codesIn(a.cond, T) || '<span class="note">ไม่มีข้อความเงื่อนไข</span>'}</div><p class="note">กดที่รหัสเพื่อดูว่ารหัสนั้นใช้ในกิจกรรมใดบ้าง</p></div>
+  ${a.example ? `<div class="sec"><h3>ตัวอย่างชุดเบิก</h3><div class="txt">${codesIn(a.example, T)}</div></div>` : ''}
+  ${(codes || []).length ? `<div class="sec"><h3>รหัสในกิจกรรมนี้แยกตามระบบรหัส (${codes.length})</h3><dl class="cg">${Object.keys(TYPE).filter(t => groups[t]).map(t => `<dt>${TYPE[t]}</dt><dd>${groups[t].map(c => `<button type="button" class="c" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</dd>`).join('')}</dl></div>` : ''}
+  ${a.json_example ? `<div class="sec"><details><summary>ตัวอย่าง JSON สำหรับส่ง API (diagnosis / procedure / chad)</summary><div style="display:flex;justify-content:flex-end;margin:6px 0"><button class="b sm" id="cj">คัดลอก JSON</button></div><pre>${esc(a.json_example)}</pre><p class="note">ช่องว่างเกินในรหัสถูกตัดออกแล้ว · ฟิลด์ใน &lt; &gt; ให้แทนด้วยข้อมูลจริงของการมารับบริการ</p></details></div>` : ''}
+  <div class="sec"><h3>หมายเหตุจากหน้างาน (${(notes || []).length})</h3>
+    <div id="notes">${(notes || []).map(n => `<div class="nt"><div class="h"><span>${esc(n.author_name || 'ไม่ระบุชื่อ')} · ${new Date(n.created_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}</span>${n.user_id === me.id || me.role === 'admin' ? `<button class="b sm" data-del="${n.id}">ลบ</button>` : ''}</div><p>${esc(n.body)}</p></div>`).join('') || '<p class="note">ยังไม่มีหมายเหตุ เช่น "ส่งแล้วติด error P118 แก้โดย…"</p>'}</div>
+    <form id="noteForm" style="margin-top:10px"><label class="note" for="noteBody">เพิ่มหมายเหตุ (ทุกคนในทีมเห็น · ห้ามใส่ข้อมูลผู้ป่วย)</label><textarea id="noteBody" maxlength="2000"></textarea><div style="margin-top:6px"><button class="b p sm" type="submit">บันทึกหมายเหตุ</button></div></form></div>`;
+  if (scroll && innerWidth <= 860) $('#det').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function copy(text, btn) { const o = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = 'คัดลอกแล้ว'; } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; } setTimeout(() => btn.textContent = o, 1500); }
+const summary = a => `${a.no}. ${a.title}\nราคา: ${a.price_text || baht(a.price_value) + ' บาท'}\nเงื่อนไข:\n${a.cond}\n${a.example ? 'ตัวอย่างชุดเบิก:\n' + a.example : ''}${(a.warnings || []).length ? '\nข้อควรระวัง:\n- ' + a.warnings.join('\n- ') : ''}\n(คู่มือหน้า ${a.page})`;
+
+// ---------- ตะกร้า (เก็บในบัญชี) ----------
+async function loadCart() {
+  const { data } = await sb.from('cart_items').select('activity_id, added_at, activities(no,title,price_value)').order('added_at');
+  cart = data || []; drawCart();
+}
+function drawCart() {
+  const c = $('#cart'); if (!cart.length) { c.hidden = true; return; }
+  c.hidden = false; const tot = cart.reduce((s, x) => s + (x.activities?.price_value || 0), 0);
+  c.innerHTML = `<button id="tg" aria-expanded="${cartOpen}"><span>รายการเบิกที่เลือก (${cart.length})</span><span>${baht(tot)} บาท ${cartOpen ? '▾' : '▴'}</span></button>${cartOpen ? `<div class="body">${cart.map(x => `<div class="row"><span>${x.activities?.no}. ${esc(x.activities?.title)}</span><b>${baht(x.activities?.price_value)}</b><button data-rm="${x.activity_id}" aria-label="เอาออก">×</button></div>`).join('')}<div class="tot"><span>รวม</span><span>${baht(tot)} บาท</span></div><div class="act"><button id="cc">คัดลอกรายการ</button><button id="clr">ล้างทั้งหมด</button></div></div>` : ''}`;
+}
+
+// ---------- ผู้ดูแล ----------
+async function loadAdmin() {
+  const [{ data: users }, { data: stats, error: se }] = await Promise.all([
+    sb.from('profiles').select('*').order('status').order('created_at', { ascending: false }), sb.rpc('admin_search_stats', { days: 30 })]);
+  const st = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุญาต' };
+  $('#users').innerHTML = (users || []).map(u => `<tr><td data-l="อีเมล">${esc(u.email)}</td><td data-l="ชื่อ">${esc(u.full_name)}</td><td data-l="สถานะ"><span class="pill ${u.status}">${st[u.status]}</span></td>
+    <td data-l="บทบาท"><select data-role="${u.id}" ${u.id === me.id ? 'disabled' : ''}>${['user', 'editor', 'admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${{ user: 'ผู้ใช้', editor: 'ผู้แก้ไข', admin: 'ผู้ดูแล' }[r]}</option>`).join('')}</select></td>
+    <td data-l="สมัครเมื่อ">${new Date(u.created_at).toLocaleDateString('th-TH')}</td>
+    <td data-l="จัดการ">${u.id === me.id ? '<span class="note">บัญชีคุณ</span>' : `${u.status !== 'approved' ? `<button class="b sm p" data-set="${u.id}" data-s="approved">อนุมัติ</button> ` : ''}${u.status !== 'rejected' ? `<button class="b sm" data-set="${u.id}" data-s="rejected">${u.status === 'approved' ? 'ระงับ' : 'ปฏิเสธ'}</button>` : ''}`}</td></tr>`).join('');
+  $('#stats').innerHTML = se ? `<tr><td colspan="4">${esc(se.message)}</td></tr>` : (stats || []).map(s => `<tr><td data-l="คำค้น">${esc(s.q)}</td><td class="num" data-l="จำนวนครั้ง">${s.times}</td><td class="num" data-l="ไม่พบ">${s.zero_hits > 0 ? `<b style="color:var(--bad)">${s.zero_hits}</b>` : 0}</td><td data-l="ล่าสุด">${new Date(s.last_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}</td></tr>`).join('') || '<tr><td colspan="4" class="note">ยังไม่มีข้อมูล</td></tr>';
+}
+
+// ---------- เหตุการณ์ ----------
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t || !me) return;
+  if (t.classList.contains('chip')) { cat = t.dataset.k; try { localStorage.setItem('ppcat', cat); } catch (x) {} chips(); search(); return; }
+  if (t.classList.contains('it')) { open(+t.dataset.id); return; }
+  if (t.classList.contains('c')) { $('#q').value = t.dataset.c; cat = 'all'; chips(); search(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (t.id === 'add' && cur) {
+    if (cart.some(x => x.activity_id === cur.id)) await sb.from('cart_items').delete().eq('activity_id', cur.id).eq('user_id', me.id);
+    else await sb.from('cart_items').insert({ user_id: me.id, activity_id: cur.id });
+    cartOpen = true; await loadCart(); open(cur.id, false); return; }
+  if (t.id === 'cpy' && cur) return copy(summary(cur), t);
+  if (t.id === 'cj' && cur) return copy(cur.json_example, t);
+  if (t.id === 'tg') { cartOpen = !cartOpen; drawCart(); return; }
+  if (t.dataset.rm) { await sb.from('cart_items').delete().eq('activity_id', +t.dataset.rm).eq('user_id', me.id); await loadCart(); if (cur) open(cur.id, false); return; }
+  if (t.id === 'clr') { await sb.from('cart_items').delete().eq('user_id', me.id); await loadCart(); if (cur) open(cur.id, false); return; }
+  if (t.id === 'cc') { const tot = cart.reduce((s, x) => s + (x.activities?.price_value || 0), 0); return copy(cart.map(x => `${x.activities.no}. ${x.activities.title} — ${baht(x.activities.price_value)} บาท`).join('\n') + `\nรวม ${baht(tot)} บาท`, t); }
+  if (t.dataset.del) { if (t.dataset.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'กดอีกครั้งเพื่อลบ'; return; }
+    await sb.from('notes').delete().eq('id', +t.dataset.del); open(cur.id, false); return; }
+  if (t.dataset.set) { const { error } = await sb.rpc('admin_set_user', { target: t.dataset.set, new_status: t.dataset.s, new_role: null }); if (error) alertBox(error.message); loadAdmin(); return; }
+});
+document.addEventListener('change', async e => {
+  if (e.target.dataset.role) { const { error } = await sb.rpc('admin_set_user', { target: e.target.dataset.role, new_status: 'approved', new_role: e.target.value }); if (error) alertBox(error.message); loadAdmin(); }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'noteForm') return; e.preventDefault();
+  const body = $('#noteBody').value.trim(); if (!body || !cur) return;
+  const { error } = await sb.from('notes').insert({ activity_id: cur.id, body });
+  if (error) return alertBox('บันทึกไม่สำเร็จ: ' + error.message);
+  open(cur.id, false);
+});
+function alertBox(m) { const d = $('#count'); d.textContent = m; d.style.color = 'var(--bad)'; setTimeout(() => d.style.color = '', 4000); }
+$('#sf').addEventListener('submit', e => e.preventDefault());
+let tm; $('#q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(search, 250); });
+$('#sort').addEventListener('change', render);
+$('#doc').addEventListener('change', () => { docId = $('#doc').value ? +$('#doc').value : null; search(); });
+addEventListener('hashchange', () => { if (me?.status !== 'approved') return; view(); const m = location.hash.match(/^#a(\d+)$/); if (m && +m[1] !== cur?.id) open(+m[1], false); });
+
+route();
+}
+</script>
+</body>
+</html>

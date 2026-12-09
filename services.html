@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ราคา / รหัสบริการ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f9,#0e1620);--card:light-dark(#fff,#16212e);--ink:light-dark(#14202b,#e6edf4);--mute:light-dark(#5a6878,#93a3b5);--line:light-dark(#dbe2ea,#263445);--navy:light-dark(#1f4e79,#7fb2e5);--band:#1f4e79;--blue:light-dark(#2e75b6,#8cc0f0);--hl:light-dark(#ffd84a,#6b5a12);--chip:light-dark(#e8eff7,#1d2b3b);--warn:light-dark(#fff6d6,#3a3112);--bad:light-dark(#b42318,#ff9b8f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,"Noto Sans Thai",Tahoma,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.scroll{overflow-x:auto}code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+[hidden]{display:none!important}
+.note{font-size:13.5px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--band)}
+.gate .box{background:var(--card);border-radius:16px;padding:30px 28px;width:min(440px,100%)}
+.gate h1{margin:0 0 6px;font-size:26px;color:var(--navy)}
+.gate a{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:0 16px;border-radius:9px;background:var(--navy);color:var(--card);text-decoration:none;font-weight:700}
+
+.top{background:var(--band);color:#fff;padding:16px max(4vw,16px) 18px}
+.top .in{max-width:1240px;margin:auto}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.bar h1{margin:0;font-size:clamp(22px,3vw,32px);line-height:1.1;font-weight:800;flex:1 1 auto}
+.home{color:#fff;text-decoration:none;font-weight:700;border:1px solid #4b7aa6;border-radius:9px;padding:6px 12px;min-height:40px;display:inline-flex;align-items:center}
+.home:hover{background:#ffffff1a}
+.who{font-size:14px;color:#cfe0f1}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.tab{color:#cfe0f1;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid #4b7aa6;min-height:40px;display:inline-flex;align-items:center}
+.tab[aria-current=page]{background:#fff;color:#1f4e79;border-color:#fff}
+.sbox{display:flex;gap:8px;flex-wrap:wrap}
+.sbox input{flex:1 1 320px;height:52px;border-radius:10px;border:0;padding:0 18px;font-size:18px;background:#fff;color:#14202b}
+.sbox select{height:52px;border-radius:10px;border:0;padding:0 12px;background:#163b5d;color:#fff;max-width:100%}
+@media(max-width:600px){.sbox input{flex-basis:100%}.sbox select{flex:1 1 45%}}
+
+.main{max-width:1240px;margin:auto;padding:16px max(4vw,16px) 60px}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:15px;margin-bottom:10px}
+.src{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px;color:var(--mute)}
+.src summary{cursor:pointer;min-height:28px;color:var(--ink)}.src summary b{color:var(--navy)}
+.src #srcInfo{margin-top:6px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{background:var(--chip);color:var(--navy);text-align:start;padding:9px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+td{border-top:1px solid var(--line);padding:9px 10px;vertical-align:top}
+td.num{text-align:end;white-space:nowrap;font-weight:700}
+td.nm{min-width:240px}
+.c{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.86em;background:var(--chip);border:0;border-radius:5px;padding:2px 6px;cursor:pointer;color:var(--navy);margin:1px 2px 1px 0;display:inline-block}
+.c:hover{background:var(--hl);color:var(--ink)}
+.c small{color:var(--mute);font-family:Sarabun,sans-serif;margin-inline-end:3px}
+.tag{display:inline-block;font-size:12.5px;border-radius:999px;padding:1px 8px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.tag.w177{background:light-dark(#e6f0ff,#16304d);color:var(--navy)}
+.tag.cat{background:light-dark(#e9f7ee,#15301f);color:light-dark(#1d6b3a,#8fd6a8)}
+.tag.op{background:light-dark(#fdf0e6,#3a2615);color:light-dark(#8a4b12,#f2b27a)}
+.pp{display:inline-block;text-decoration:none;font-size:13px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--band);color:#fff;margin:1px}
+.warn{display:block;margin-top:4px;font-size:13px;color:light-dark(#7a5a00,#ffd84a)}
+.more{display:block;margin:14px auto 0;min-height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.empty{padding:28px 18px;color:var(--mute)}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0;padding-inline-start:6.5em;display:flow-root}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}.stack td.num{text-align:start}.stack td.nm{min-width:0;padding-inline-start:0;font-weight:600}.stack td.nm::before{display:none}.stack td:empty{display:none}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<section id="gate" class="gate"><div class="box"><h1>ราคา / รหัสบริการ</h1><p id="gateMsg">กำลังโหลด…</p><a href="index.html" id="gateLink" hidden>ไปหน้าเข้าสู่ระบบ</a></div></section>
+
+<div id="app" hidden>
+  <header class="top"><div class="in">
+    <div class="bar"><a class="home" href="index.html#home">← หน้าแรก</a><h1 id="title">ราคา / รหัสบริการ</h1><span class="who" id="who"></span></div>
+    <nav class="tabs" aria-label="ส่วนข้อมูล">
+      <a class="tab" href="#prices" data-v="prices">ราคา / รหัสบริการ</a>
+      <a class="tab" href="#vaccines" data-v="vaccines">รหัสวัคซีน</a>
+      <a class="tab" href="#refs" data-v="refs">รหัสอ้างอิง</a>
+      <a class="tab" href="index.html#pp">กิจกรรม PP</a>
+    </nav>
+    <form class="sbox" id="sf" role="search">
+      <input id="q" type="search" autocomplete="off" aria-label="คำค้น">
+      <select id="src" aria-label="แหล่งข้อมูล"><option value="">ทุกแหล่ง</option><option value="ว177">อัตรากรมบัญชีกลาง ว.177</option><option value="catalog">Service Catalog</option><option value="opanywhere">OP Anywhere ทันตกรรม</option></select>
+      <select id="cat" aria-label="หมวด"><option value="">ทุกหมวด</option></select>
+    </form>
+  </div></header>
+
+  <main class="main">
+    <details class="src" id="srcBox"><summary id="srcSum"></summary><div id="srcInfo"></div></details>
+    <div class="meta"><span id="count"></span><span id="hint"></span></div>
+    <div class="tbl scroll" id="out"></div>
+    <button class="more" id="more" hidden>แสดงเพิ่ม</button>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const C = window.APP_CONFIG || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const baht = v => v == null ? '—' : Number(v).toLocaleString('th-TH', { maximumFractionDigits: 2 });
+const SRC = { 'ว177': ['ว.177', 'w177'], catalog: ['Catalog', 'cat'], opanywhere: ['OP Anywhere', 'op'] };
+const PH = { prices: 'เช่น ค่าออกซิเจน, 32004, อุดฟัน, 2387020, X-ray', vaccines: 'เช่น BCG, D21, ไข้หวัดใหญ่, Z23.2, 2 เดือน', refs: 'เช่น 13, ทันตกรรม, F6, พยาบาล' };
+const TTL = { prices: 'ราคา / รหัสบริการ', vaccines: 'รหัสวัคซีน', refs: 'รหัสอ้างอิง' };
+
+if (!window.supabase || !C.SUPABASE_URL || C.SUPABASE_URL.includes('YOUR-PROJECT')) {
+  $('#gateMsg').textContent = !window.supabase ? 'โหลดไลบรารีไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ต' : 'ยังไม่ได้ตั้งค่า config.js';
+  throw new Error('config');
+}
+const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { auth: { flowType: 'implicit', persistSession: true } });
+let me = null, vacs = null, refs = null, sources = {}, cats = {}, rows = [], shown = 200, seq = 0, logT;
+
+const terms = () => $('#q').value.trim().split(/\s+/).filter(Boolean);
+function hl(text, T) {
+  if (!T.length) return esc(text);
+  const re = new RegExp('(' + T.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
+  return String(text ?? '').split(re).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
+}
+const codeBtn = (label, v) => v ? `<button type="button" class="c" data-c="${esc(v)}"><small>${label}</small>${esc(v)}</button>` : '';
+const cur = () => ['prices', 'vaccines', 'refs'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'prices';
+
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $('#gateMsg').textContent = 'กรุณาเข้าสู่ระบบที่หน้าแรกก่อน'; $('#gateLink').hidden = false; return; }
+  const { data: p } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+  if (!p || p.status !== 'approved') { $('#gateMsg').textContent = 'บัญชีนี้ยังไม่ได้รับอนุมัติ'; $('#gateLink').hidden = false; return; }
+  me = p; $('#who').textContent = p.full_name || p.email;
+  $('#gate').hidden = true; $('#app').hidden = false;
+  const [{ data: s }, { data: r }] = await Promise.all([sb.from('service_sources').select('*'), sb.from('ref_codes').select('*').order('id')]);
+  (s || []).forEach(x => sources[x.slug] = x.title);
+  refs = r || [];
+  refs.filter(x => x.kind === 'bill_category').forEach(x => cats[+x.code] = x.label);
+  $('#cat').innerHTML = '<option value="">ทุกหมวด</option>' + Object.entries(cats).map(([k, v]) => `<option value="${k}">${k}. ${esc(v)}</option>`).join('');
+  show();
+}
+
+function show() {
+  const v = cur();
+  document.querySelectorAll('.tab[data-v]').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('#title').textContent = document.title = TTL[v];
+  $('#q').placeholder = PH[v];
+  $('#src').hidden = $('#cat').hidden = v !== 'prices';
+  const notes = refs.filter(x => x.kind === 'note').map(x => x.label);
+  $('#srcSum').innerHTML = v === 'prices' ? '<b>แหล่งข้อมูล</b> · ⚠ ราคา ว.177 เป็นอัตรากรมบัญชีกลาง (สิทธิข้าราชการ) ตรวจกับประกาศฉบับปัจจุบันก่อนใช้'
+    : v === 'vaccines' ? '<b>แหล่งข้อมูล</b>' : '<b>เกี่ยวกับตารางนี้</b>';
+  $('#srcBox').open = innerWidth > 700;
+  $('#srcInfo').innerHTML = v === 'prices'
+    ? ['ว177', 'catalog', 'opanywhere'].filter(k => sources[k]).map(k => `<span class="tag ${SRC[k][1]}">${SRC[k][0]}</span> ${esc(sources[k])}`).join('<br>')
+    : v === 'vaccines' ? `${esc(sources.vaccine || '')}${notes.length ? ' · ' + esc(notes.join(' · ')) : ''}`
+    : 'ตารางเทียบหมวดค่าใช้จ่าย ↔ TYPE ↔ e-Claim และรหัสประเภทบุคลากร';
+  search();
+}
+
+async function search() {
+  const v = cur(), my = ++seq, T = terms(); shown = 200;
+  if (v === 'prices') {
+    $('#count').textContent = 'กำลังค้นหา…';
+    const { data, error } = await sb.rpc('search_services', { q: $('#q').value.trim(), src: $('#src').value || null, cat: $('#cat').value ? +$('#cat').value : null });
+    if (my !== seq) return;
+    if (error) { $('#count').textContent = 'ค้นหาไม่สำเร็จ: ' + error.message; return; }
+    rows = data || [];
+  } else if (v === 'vaccines') {
+    if (!vacs) { const { data } = await sb.from('vaccines').select('*').order('seq'); vacs = data || []; }
+    if (my !== seq) return;
+    rows = vacs.filter(x => T.every(t => [x.code, x.name_en, x.name_th, x.target, x.disease, x.icd10tm, x.note].join(' ').toLowerCase().includes(t.toLowerCase())));
+  } else {
+    rows = refs.filter(x => x.kind !== 'note' && T.every(t => [x.code, x.label, x.extra].join(' ').toLowerCase().includes(t.toLowerCase())));
+  }
+  render();
+  clearTimeout(logT);
+  const q = $('#q').value.trim();
+  if (q.length >= 2) logT = setTimeout(() => sb.from('search_logs').insert({ q: (TTL[v] + ': ' + q).slice(0, 200), result_count: rows.length }).then(() => {}), 1500);
+}
+
+function render() {
+  const v = cur(), T = terms(), R = rows.slice(0, shown);
+  $('#count').textContent = v === 'prices' && rows.length === 500
+    ? 'แสดง 500 รายการแรก · พิมพ์คำค้น หรือเลือกแหล่ง/หมวด เพื่อให้เห็นครบ'
+    : `พบ ${rows.length.toLocaleString('th-TH')} รายการ`;
+  $('#more').hidden = rows.length <= shown;
+  const exact = v === 'prices' ? rows.filter(r => r.score >= 100 * Math.max(T.length, 1)).length : 0;
+  $('#hint').textContent = v === 'prices' && exact ? `รหัสตรงทั้งตัว ${exact} รายการ` : '';
+  if (!R.length) { $('#out').innerHTML = '<div class="empty">ไม่พบรายการที่ตรงกับคำค้น ลองพิมพ์คำสั้นลง หรือเลือก "ทุกแหล่ง / ทุกหมวด"</div>'; return; }
+  if (v === 'prices') {
+    $('#out').innerHTML = `<table class="stack"><thead><tr><th>รายการ</th><th>หน่วย</th><th>ราคา (บาท)</th><th>รหัส</th><th>หมวด</th><th>แหล่ง</th><th>ใช้ในกิจกรรม PP</th></tr></thead><tbody>${R.map(r => `<tr>
+      <td class="nm" data-l="รายการ">${hl(r.name, T)}${r.note ? `<span class="warn">⚠ ${esc(r.note)}</span>` : ''}</td>
+      <td data-l="หน่วย">${esc(r.unit)}</td>
+      <td class="num" data-l="ราคา">${r.price != null ? baht(r.price) : `<span class="note">${esc(r.price_text) || '—'}</span>`}</td>
+      <td data-l="รหัส">${codeBtn('ADP', r.adp)}${codeBtn('TMLT', r.tmlt)}${codeBtn('ICD9', r.icd9cm)}${codeBtn('ICD10TM', r.icd10tm)}${r.billcode && r.billcode !== r.adp ? codeBtn('Bill', r.billcode) : ''}</td>
+      <td data-l="หมวด">${r.category != null ? `${r.category}. ${esc(cats[r.category] || '')}` : '<span class="note">ไม่ระบุ</span>'}</td>
+      <td data-l="แหล่ง"><span class="tag ${SRC[r.source]?.[1] || ''}">${esc(SRC[r.source]?.[0] || r.source)}</span>${r.pttype ? ` <span class="tag">${esc(r.pttype)}</span>` : ''}</td>
+      <td data-l="ใช้ใน PP">${(r.pp || []).sort((a, b) => a.no - b.no).map(p => `<a class="pp" href="index.html#a${+p.id}" title="เปิดกิจกรรม PP ข้อ ${+p.no}">ข้อ ${+p.no}</a>`).join('')}</td></tr>`).join('')}</tbody></table>`;
+  } else if (v === 'vaccines') {
+    $('#out').innerHTML = `<table class="stack"><thead><tr><th>รหัส</th><th>วัคซีน</th><th>ประเภท</th><th>อายุ / กลุ่มเป้าหมาย</th><th>โรคที่ป้องกัน</th><th>ICD-10-TM</th><th>หมายเหตุ</th></tr></thead><tbody>${R.map(x => `<tr>
+      <td data-l="รหัส"><code>${hl(x.code, T)}</code></td>
+      <td class="nm" data-l="วัคซีน">${hl(x.name_th, T)}<br><span class="note">${hl(x.name_en, T)}</span></td>
+      <td data-l="ประเภท">${esc(x.route)}</td><td data-l="อายุ/กลุ่ม">${hl(x.target, T)}</td>
+      <td data-l="โรค">${hl(x.disease, T)}</td><td data-l="ICD-10-TM"><code>${hl(x.icd10tm, T)}</code></td>
+      <td data-l="หมายเหตุ"><span class="note">${esc(x.note)}</span></td></tr>`).join('')}</tbody></table>`;
+  } else {
+    const K = { bill_category: 'หมวดค่าใช้จ่าย (BILLGRCS)', claim_type: 'TYPE เพิ่มเติมของ e-Claim', personnel: 'ประเภทบุคลากร' };
+    $('#out').innerHTML = Object.keys(K).map(k => {
+      const g = R.filter(x => x.kind === k); if (!g.length) return '';
+      return `<table class="stack" style="margin-bottom:8px"><thead><tr><th colspan="${k === 'bill_category' ? 4 : 2}">${K[k]}</th></tr><tr><th>รหัส</th><th>ชื่อ</th>${k === 'bill_category' ? '<th>TYPE</th><th>e-Claim</th>' : ''}</tr></thead><tbody>${g.map(x => {
+        let e = {}; try { e = JSON.parse(x.extra || '{}'); } catch (_) {}
+        return `<tr><td data-l="รหัส"><code>${hl(x.code, T)}</code></td><td class="nm" data-l="ชื่อ">${hl(x.label, T)}</td>${k === 'bill_category' ? `<td data-l="TYPE">${esc(e.type)}</td><td data-l="e-Claim">${hl(e.eclaim, T)}</td>` : ''}</tr>`;
+      }).join('')}</tbody></table>`;
+    }).join('');
+  }
+}
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('button.c'); if (c) { $('#q').value = c.dataset.c; $('#src').value = ''; $('#cat').value = ''; search(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+$('#more').addEventListener('click', () => { shown += 200; render(); });
+$('#sf').addEventListener('submit', e => e.preventDefault());
+let tm; $('#q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(search, 250); });
+$('#src').addEventListener('change', search); $('#cat').addEventListener('change', search);
+addEventListener('hashchange', () => { if (me) { $('#q').value = ''; show(); } });
+init();
+}
+</script>
+</body>
+</html>
