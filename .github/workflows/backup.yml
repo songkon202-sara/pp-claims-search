@@ -1,0 +1,31 @@
+name: backup
+on:
+  schedule:
+    - cron: '23 19 * * 6'
+  workflow_dispatch:
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump + encrypt
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DB_URL" ] || [ -z "$PASS" ]; then echo "missing secrets"; exit 1; fi
+          mkdir -p out
+          docker run --rm -e DB_URL -v "$PWD/out:/out" postgres:18 sh -c '
+            pg_dump "$DB_URL" --no-owner --no-privileges --schema=public -f /out/public.sql &&
+            pg_dump "$DB_URL" --data-only --table=auth.users -f /out/auth_users.sql'
+          stamp=$(TZ=Asia/Bangkok date +%Y-%m-%d)
+          tar -C out -czf backup.tgz public.sql auth_users.sql
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" \
+              --symmetric --cipher-algo AES256 -o "pp-backup-$stamp.tgz.gpg" backup.tgz
+          rm -rf out backup.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pp-backup-${{ github.run_number }}
+          path: pp-backup-*.tgz.gpg
+          retention-days: 90
+          if-no-files-found: error
