@@ -30,6 +30,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .home{color:#fff;text-decoration:none;font-weight:700;border:1px solid #4b7aa6;border-radius:9px;padding:6px 12px;min-height:40px;display:inline-flex;align-items:center}
 .home:hover{background:#ffffff1a}
 .who{font-size:14px;color:#cfe0f1}
+.out{background:transparent;color:#fff;border:1px solid #4b7aa6;border-radius:9px;min-height:40px;padding:0 12px;cursor:pointer;font-weight:600}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
 .tab{color:#cfe0f1;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid #4b7aa6;min-height:40px;display:inline-flex;align-items:center}
 .tab[aria-current=page]{background:#fff;color:#1f4e79;border-color:#fff}
@@ -70,7 +71,7 @@ td.nm{min-width:240px}
 
 <div id="app" hidden>
   <header class="top"><div class="in">
-    <div class="bar"><a class="home" href="index.html#home">← หน้าแรก</a><h1 id="title">ราคา / รหัสบริการ</h1><span class="who" id="who"></span></div>
+    <div class="bar"><a class="home" href="index.html#home">← หน้าแรก</a><h1 id="title">ราคา / รหัสบริการ</h1><span class="who" id="who"></span><button class="out" id="logout" type="button">ออกจากระบบ</button></div>
     <nav class="tabs" aria-label="ส่วนข้อมูล">
       <a class="tab" href="#prices" data-v="prices">ราคา / รหัสบริการ</a>
       <a class="tab" href="#vaccines" data-v="vaccines">รหัสวัคซีน</a>
@@ -92,7 +93,7 @@ td.nm{min-width:240px}
   </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script>
 {
 const C = window.APP_CONFIG || {};
@@ -186,7 +187,7 @@ function render() {
       <td class="nm" data-l="รายการ">${hl(r.name, T)}${r.note ? `<span class="warn">⚠ ${esc(r.note)}</span>` : ''}</td>
       <td data-l="หน่วย">${esc(r.unit)}</td>
       <td class="num" data-l="ราคา">${r.price != null ? baht(r.price) : `<span class="note">${esc(r.price_text) || '—'}</span>`}</td>
-      <td data-l="รหัส">${codeBtn('ADP', r.adp)}${codeBtn('TMLT', r.tmlt)}${codeBtn('ICD9', r.icd9cm)}${codeBtn('ICD10TM', r.icd10tm)}${r.billcode && r.billcode !== r.adp ? codeBtn('Bill', r.billcode) : ''}</td>
+      <td data-l="รหัส">${codeBtn('ADP', r.adp)}${codeBtn('TMLT', r.tmlt)}${codeBtn('ICD9', r.icd9cm)}${codeBtn('ICD10TM', r.icd10tm)}${r.billcode && r.billcode !== r.adp ? codeBtn('Bill', r.billcode) : ''}${r.item_type ? ` <span class="tag" title="TYPE ตามไฟล์ Service Catalog">TYPE ${esc(r.item_type)}</span>` : ''}</td>
       <td data-l="หมวด">${r.category != null ? `${r.category}. ${esc(cats[r.category] || '')}` : '<span class="note">ไม่ระบุ</span>'}</td>
       <td data-l="แหล่ง"><span class="tag ${SRC[r.source]?.[1] || ''}">${esc(SRC[r.source]?.[0] || r.source)}</span>${r.pttype ? ` <span class="tag">${esc(r.pttype)}</span>` : ''}</td>
       <td data-l="ใช้ใน PP">${(r.pp || []).sort((a, b) => a.no - b.no).map(p => `<a class="pp" href="index.html#a${+p.id}" title="เปิดกิจกรรม PP ข้อ ${+p.no}">ข้อ ${+p.no}</a>`).join('')}</td></tr>`).join('')}</tbody></table>`;
@@ -212,6 +213,7 @@ function render() {
 document.addEventListener('click', e => {
   const c = e.target.closest('button.c'); if (c) { $('#q').value = c.dataset.c; $('#src').value = ''; $('#cat').value = ''; search(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 });
+$('#logout').addEventListener('click', async () => { await sb.auth.signOut(); location.href = 'index.html'; });
 $('#more').addEventListener('click', () => { shown += 200; render(); });
 $('#sf').addEventListener('submit', e => e.preventDefault());
 let tm; $('#q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(search, 250); });
