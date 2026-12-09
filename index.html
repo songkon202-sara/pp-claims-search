@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ค้นหากิจกรรมเบิกจ่าย PP</title>
+<title>ระบบค้นหาข้อมูลเบิกจ่าย</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -39,9 +39,17 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .bar h1{margin:0;font-size:clamp(22px,3vw,32px);line-height:1.1;font-weight:800;flex:1 1 auto}
 .who{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfe0f1}
 .who .b{background:transparent;color:#fff;border-color:#4b7aa6;min-height:36px}
-.tabs{display:flex;gap:6px}
-.tab{border:0;background:transparent;color:#cfe0f1;border-bottom:3px solid transparent;padding:6px 4px;cursor:pointer;font-weight:700}
-.tab[aria-selected=true]{color:#fff;border-color:#ffd84a}
+.home{color:#fff;text-decoration:none;font-weight:700;border:1px solid #4b7aa6;border-radius:9px;padding:6px 12px;min-height:40px;display:inline-flex;align-items:center}
+.home:hover{background:#ffffff1a}
+.top .sub{margin:-4px 0 0;color:#cfe0f1;font-size:15px}
+/* หน้าแรก: เมนูเลือกส่วน */
+.hub{max-width:1240px;margin:auto;padding:22px max(4vw,16px) 60px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.card{display:grid;grid-template-rows:auto auto 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-decoration:none;color:var(--ink);min-height:170px;transition:transform .15s,box-shadow .15s}
+.card:hover,.card:focus-visible{transform:translateY(-2px);box-shadow:0 10px 28px #1f4e7926;border-color:var(--blue)}
+.card .ic{width:48px;height:48px;border-radius:12px;background:var(--band);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px}
+.card b{font-size:20px;color:var(--navy);margin-top:6px}
+.card span:last-child{color:var(--mute);font-size:15px;line-height:1.5}
+.card.adm .ic{background:#5a6878}
 .sbox{display:flex;gap:8px;flex-wrap:wrap}
 .sbox input{flex:1 1 320px;height:54px;border-radius:10px;border:0;padding:0 18px;font-size:18px;background:#fff;color:#14202b}
 .sbox select{height:54px;border-radius:10px;border:0;padding:0 12px;background:#163b5d;color:#fff;font-size:16px;max-width:100%}
@@ -144,13 +152,11 @@ td.num{text-align:end;white-space:nowrap}
 <div id="app" hidden>
   <header class="top"><div class="in">
     <div class="bar">
-      <h1>ค้นหากิจกรรมเบิกจ่าย PP</h1>
-      <div class="tabs" id="tabs" role="tablist">
-        <button class="tab" role="tab" aria-selected="true" data-tab="search">ค้นหา</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="admin" id="adminTab" hidden>ผู้ดูแลระบบ</button>
-      </div>
+      <a class="home" id="homeBtn" href="#home" hidden>← หน้าแรก</a>
+      <h1 id="pageTitle">ระบบค้นหาข้อมูลเบิกจ่าย</h1>
       <div class="who"><span id="whoName"></span><button class="b" data-logout>ออกจากระบบ</button></div>
     </div>
+    <p class="sub" id="hubSub">เลือกส่วนที่ต้องการค้นหา</p>
     <form class="sbox" id="sf" role="search">
       <input id="q" type="search" autocomplete="off" placeholder="เช่น ฝากครรภ์, Z340, 36350, HPV, วัคซีน, CHD001" aria-label="คำค้น">
       <select id="doc" aria-label="เอกสาร" hidden></select>
@@ -162,7 +168,15 @@ td.num{text-align:end;white-space:nowrap}
     <div class="chips" id="chips"></div>
   </div></header>
 
-  <main id="searchView">
+  <main id="hubView" class="hub" hidden>
+    <a class="card" href="#pp"><span class="ic">PP</span><b>กิจกรรมเบิกจ่าย PP</b><span>104 กิจกรรม จากคู่มือ PP + API 13Plus ของ สปสช. · เงื่อนไข ราคา ตัวอย่าง JSON</span></a>
+    <a class="card" href="services.html#prices"><span class="ic">฿</span><b>ราคา / รหัสบริการ</b><span>อัตรากรมบัญชีกลาง ว.177 · Service Catalog · OP Anywhere ทันตกรรม · ค้นด้วยชื่อหรือรหัส ADP / TMLT / ICD</span></a>
+    <a class="card" href="services.html#vaccines"><span class="ic">Vx</span><b>รหัสวัคซีน</b><span>รหัสวัคซีนในแผนงานสร้างเสริมภูมิคุ้มกันโรค · กลุ่มอายุ · ICD-10-TM</span></a>
+    <a class="card" href="services.html#refs"><span class="ic">#</span><b>รหัสอ้างอิง</b><span>หมวดค่าใช้จ่าย ↔ TYPE ↔ e-Claim · รหัสประเภทบุคลากร</span></a>
+    <a class="card adm" href="#admin" id="adminCard" hidden><span class="ic">⚙</span><b>ผู้ดูแลระบบ</b><span>อนุมัติผู้ใช้ · กำหนดบทบาท · คำค้นที่ค้นไม่เจอ</span></a>
+  </main>
+
+  <main id="searchView" hidden>
     <div class="wrap">
       <div class="meta"><span id="count">กำลังโหลด…</span><span id="codehit"></span></div>
       <nav class="list" id="list" aria-label="ผลการค้นหา"></nav>
@@ -242,8 +256,9 @@ async function route() {
   }
   show('app');
   $('#whoName').textContent = (me.full_name || me.email) + (me.role === 'admin' ? ' · ผู้ดูแล' : me.role === 'editor' ? ' · ผู้แก้ไข' : '');
-  $('#adminTab').hidden = me.role !== 'admin';
+  $('#adminCard').hidden = me.role !== 'admin';
   if (!started) { started = true; start(); }
+  view();
 }
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') { if (ev === 'SIGNED_OUT') started = false; route(); } });
 
@@ -259,6 +274,18 @@ async function start() {
   }
   chips(); await search(); await loadCart();
   const m = location.hash.match(/^#a(\d+)$/); if (m) open(+m[1], false);
+}
+// ---------- หน้าแรก / สลับส่วน (#home · #pp · #a123 · #admin) ----------
+function view() {
+  const h = location.hash;
+  const v = /^#(pp|a\d+)$/.test(h) ? 'pp' : h === '#admin' && me?.role === 'admin' ? 'admin' : 'hub';
+  $('#hubView').hidden = v !== 'hub'; $('#searchView').hidden = v !== 'pp'; $('#adminView').hidden = v !== 'admin';
+  $('#sf').hidden = $('#chips').hidden = v !== 'pp'; $('#hubSub').hidden = v !== 'hub'; $('#homeBtn').hidden = v === 'hub';
+  $('#cart').style.display = v === 'pp' ? '' : 'none';
+  $('#pageTitle').textContent = { hub: 'ระบบค้นหาข้อมูลเบิกจ่าย', pp: 'ค้นหากิจกรรมเบิกจ่าย PP', admin: 'ผู้ดูแลระบบ' }[v];
+  document.title = $('#pageTitle').textContent;
+  if (v === 'admin') loadAdmin();
+  if (v === 'pp') setTimeout(() => $('#q').focus({ preventScroll: true }), 0);
 }
 function chips() {
   $('#chips').innerHTML = cats.map(([k, l]) => `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="${k === cat}">${esc(l)}</button>`).join('');
@@ -303,7 +330,7 @@ async function open(id, scroll = true) {
     sb.from('notes').select('*').eq('activity_id', id).order('created_at', { ascending: false })]);
   if (!a) return;
   cur = a; const T = terms();
-  try { history.replaceState(null, '', '#a' + a.id); } catch (e) {}
+  if (!$('#searchView').hidden) try { history.replaceState(null, '', '#a' + a.id); } catch (e) {}
   document.querySelectorAll('.it').forEach(b => b.setAttribute('aria-current', +b.dataset.id === a.id));
   const groups = {}; (codes || []).forEach(c => (groups[c.code_type] ||= []).push(c.code));
   const inC = cart.some(x => x.activity_id === a.id);
@@ -356,8 +383,6 @@ document.addEventListener('click', async e => {
   if (t.classList.contains('chip')) { cat = t.dataset.k; try { localStorage.setItem('ppcat', cat); } catch (x) {} chips(); search(); return; }
   if (t.classList.contains('it')) { open(+t.dataset.id); return; }
   if (t.classList.contains('c')) { $('#q').value = t.dataset.c; cat = 'all'; chips(); search(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  if (t.dataset.tab) { document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t)); const adm = t.dataset.tab === 'admin';
-    $('#adminView').hidden = !adm; $('#searchView').hidden = adm; $('#sf').hidden = adm; $('#chips').hidden = adm; $('#cart').style.display = adm ? 'none' : ''; if (adm) loadAdmin(); return; }
   if (t.id === 'add' && cur) {
     if (cart.some(x => x.activity_id === cur.id)) await sb.from('cart_items').delete().eq('activity_id', cur.id).eq('user_id', me.id);
     else await sb.from('cart_items').insert({ user_id: me.id, activity_id: cur.id });
@@ -387,7 +412,7 @@ $('#sf').addEventListener('submit', e => e.preventDefault());
 let tm; $('#q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(search, 250); });
 $('#sort').addEventListener('change', render);
 $('#doc').addEventListener('change', () => { docId = $('#doc').value ? +$('#doc').value : null; search(); });
-addEventListener('hashchange', () => { const m = location.hash.match(/^#a(\d+)$/); if (m && me?.status === 'approved') open(+m[1], false); });
+addEventListener('hashchange', () => { if (me?.status !== 'approved') return; view(); const m = location.hash.match(/^#a(\d+)$/); if (m && +m[1] !== cur?.id) open(+m[1], false); });
 
 route();
 }
