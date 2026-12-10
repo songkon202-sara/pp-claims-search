@@ -114,6 +114,24 @@ td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:middle}
 td.num{text-align:end;white-space:nowrap}
 .pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--chip)}
 .pill.pending{background:var(--warn);color:light-dark(#7a5a00,#ffd84a)}.pill.rejected{color:var(--bad)}
+/* ข้อมูลการให้บริการ */
+.us{display:inline-block;border-radius:999px;padding:0 8px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.us.own{background:light-dark(#e3f4e8,#15361f);color:light-dark(#1d6b35,#8fdca6)}
+.us.refer{background:light-dark(#e6f0fb,#162b42);color:light-dark(#1f5c99,#8cc0f0)}
+.us.na{background:var(--chip);color:var(--mute)}
+.vf{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.vf.ok{background:light-dark(#e3f4e8,#15361f);color:light-dark(#1d6b35,#8fdca6)}.vf.draft{background:var(--warn);color:light-dark(#7a5a00,#ffd84a)}
+.svc{padding:16px 22px;border-bottom:1px solid var(--line)}
+.svc .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.svc h3{margin:0;font-size:17px;color:var(--navy);flex:1 1 auto}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;margin:0;font-size:15.5px}.kv dt{color:var(--mute);font-weight:600}.kv dd{margin:0}
+.anote{margin:0;padding:12px 22px;background:light-dark(#e8f1fb,#13263a);border-bottom:1px solid var(--blue);white-space:pre-wrap}.anote b{display:block}
+.ef label{display:block;font-size:14px;font-weight:600;margin:10px 0 3px}.ef .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 14px}
+.ef input:not([type=checkbox]),.ef select{width:100%;min-height:42px;border-radius:9px;border:1px solid var(--line);background:var(--bg);padding:0 10px}
+.ef .ck{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-top:12px}.ef .ck input{width:20px;height:20px;margin-top:3px;flex:none}
+.hist{margin:10px 0 0;padding-inline-start:18px}.hist li{font-size:14px;margin:4px 0}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.kpis div{background:var(--chip);border-radius:10px;padding:8px 14px;font-size:14px}.kpis b{display:block;font-size:22px;color:var(--navy)}
+#macts select{min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 6px}
+@media(max-width:520px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:6px}}
 @media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td.num{text-align:start}}
 </style>
 <script src="config.js"></script>
@@ -160,6 +178,9 @@ td.num{text-align:end;white-space:nowrap}
     <form class="sbox" id="sf" role="search">
       <input id="q" type="search" autocomplete="off" placeholder="เช่น ฝากครรภ์, Z340, 36350, HPV, วัคซีน, CHD001" aria-label="คำค้น">
       <select id="doc" aria-label="เอกสาร" hidden></select>
+      <select id="ustat" aria-label="สถานะของหน่วย" hidden>
+        <option value="">ทุกกิจกรรม</option><option value="own">หน่วยเราทำ</option><option value="refer">ส่งต่อ</option><option value="na">ไม่เกี่ยวกับหน่วย</option><option value="none">ยังไม่ระบุสถานะ</option>
+      </select>
       <select id="sort" aria-label="เรียงลำดับ">
         <option value="rel">เรียงตามความตรง</option><option value="n">ตามลำดับในคู่มือ</option>
         <option value="pa">ราคาน้อย → มาก</option><option value="pd">ราคามาก → น้อย</option>
@@ -173,7 +194,7 @@ td.num{text-align:end;white-space:nowrap}
     <a class="card" href="services.html#prices"><span class="ic">฿</span><b>ราคา / รหัสบริการ</b><span>อัตรากรมบัญชีกลาง ว.177 · Service Catalog · OP Anywhere ทันตกรรม · ค้นด้วยชื่อหรือรหัส ADP / TMLT / ICD</span></a>
     <a class="card" href="services.html#vaccines"><span class="ic">Vx</span><b>รหัสวัคซีน</b><span>รหัสวัคซีนในแผนงานสร้างเสริมภูมิคุ้มกันโรค · กลุ่มอายุ · ICD-10-TM</span></a>
     <a class="card" href="services.html#refs"><span class="ic">#</span><b>รหัสอ้างอิง</b><span>หมวดค่าใช้จ่าย ↔ TYPE ↔ e-Claim · รหัสประเภทบุคลากร</span></a>
-    <a class="card adm" href="#admin" id="adminCard" hidden><span class="ic">⚙</span><b>ผู้ดูแลระบบ</b><span>อนุมัติผู้ใช้ · กำหนดบทบาท · คำค้นที่ค้นไม่เจอ</span></a>
+    <a class="card adm" href="#admin" id="adminCard" hidden><span class="ic">⚙</span><b>ผู้ดูแลระบบ</b><span>อนุมัติผู้ใช้ · กำหนดบทบาท · จัดการกิจกรรมของหน่วย · คำค้นที่ค้นไม่เจอ</span></a>
   </main>
 
   <main id="searchView" hidden>
@@ -187,8 +208,16 @@ td.num{text-align:end;white-space:nowrap}
   <main id="adminView" class="admin" hidden>
     <section class="panel">
       <h2>ผู้ใช้งาน</h2>
-      <p class="note">ผู้สมัครใหม่จะอยู่ในสถานะ "รออนุมัติ" และยังค้นหาไม่ได้จนกว่าจะอนุมัติ · ผู้แก้ไข = แก้ข้อมูลกิจกรรมได้ (ระยะถัดไป)</p>
+      <p class="note">ผู้สมัครใหม่จะอยู่ในสถานะ "รออนุมัติ" และยังค้นหาไม่ได้จนกว่าจะอนุมัติ · ผู้แก้ไข = แก้ข้อมูลการให้บริการและสถานะของหน่วยได้ (แก้ข้อความคู่มือ สปสช. ไม่ได้)</p>
       <div class="scroll"><table class="stack"><thead><tr><th>อีเมล</th><th>ชื่อ</th><th>สถานะ</th><th>บทบาท</th><th>สมัครเมื่อ</th><th>จัดการ</th></tr></thead><tbody id="users"></tbody></table></div>
+    </section>
+    <section class="panel" id="mpanel">
+      <h2>จัดการกิจกรรมของหน่วย</h2>
+      <p class="note">เลือกสถานะของหน่วยได้ทันทีในตาราง (บันทึกอัตโนมัติ) · กด "เปิด" เพื่อแก้อายุ สิทธิ ความถี่ และยืนยันว่าตรวจกับเอกสารทางการแล้ว</p>
+      <div class="kpis" id="kpis"></div>
+      <label class="note" for="mf">แสดง </label><select id="mf" style="min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg)">
+        <option value="">ทั้งหมด</option><option value="none">ยังไม่ระบุสถานะของหน่วย</option><option value="draft">ข้อมูลยังไม่ตรวจสอบ</option><option value="own">หน่วยเราทำ</option><option value="refer">ส่งต่อ</option><option value="na">ไม่เกี่ยวกับหน่วย</option></select>
+      <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>ข้อ</th><th>กิจกรรม</th><th>สถานะของหน่วย</th><th>ข้อมูลการให้บริการ</th><th></th></tr></thead><tbody id="macts"></tbody></table></div>
     </section>
     <section class="panel">
       <h2>คำค้นยอดนิยม 30 วัน</h2>
@@ -219,6 +248,18 @@ const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, {au
 if (C.UNIT_NAME) $('#unitName').textContent = `สำหรับเจ้าหน้าที่ ${C.UNIT_NAME} · เข้าสู่ระบบด้วยอีเมล ระบบจะส่งลิงก์เข้าใช้งานไปให้ ไม่ต้องตั้งรหัสผ่าน`;
 
 let me = null, cats = [], cat = 'all', docId = null, results = [], cur = null, cart = [], cartOpen = false, started = false;
+let meta = new Map(), metaOk = false, allActs = [], want = null;
+const US = { own: 'หน่วยเราทำ', refer: 'ส่งต่อ', na: 'ไม่เกี่ยวกับหน่วย' };
+const SEX = { all: 'ทุกเพศ', female: 'หญิง', male: 'ชาย' };
+const FIELD = { age_text: 'กลุ่มเป้าหมาย/อายุ', sex: 'เพศ', rights_text: 'สิทธิ', freq_text: 'ความถี่', channel_text: 'ช่องทางเบิก', unit_status: 'สถานะของหน่วย', unit_note: 'หมายเหตุหน่วย', admin_note: 'หมายเหตุผู้ดูแล', verified: 'ตรวจสอบแล้ว' };
+const canEdit = () => me && (me.role === 'admin' || me.role === 'editor');
+const M = a => a ? meta.get(a.document_id + ':' + a.no) : null;
+const hasElig = m => m && [m.age_text, m.rights_text, m.freq_text, m.channel_text].some(Boolean);
+async function loadMeta() {
+  const { data, error } = await sb.from('activity_meta').select('*');
+  metaOk = !error; meta = new Map((data || []).map(m => [m.document_id + ':' + m.no, m]));
+  $('#ustat').hidden = !metaOk; $('#mpanel').hidden = !metaOk;
+}
 try { cat = localStorage.getItem('ppcat') || 'all'; } catch (e) {}
 
 // ---------- เข้าสู่ระบบ ----------
@@ -272,8 +313,8 @@ async function start() {
     $('#doc').hidden = false;
     $('#doc').innerHTML = '<option value="">ทุกเอกสาร</option>' + docs.map(d => `<option value="${esc(d.id)}">${esc(d.title)} ${esc(d.version || '')}</option>`).join('');
   }
-  chips(); await search(); await loadCart();
-  const m = location.hash.match(/^#a(\d+)$/); if (m) open(+m[1], false);
+  const m = location.hash.match(/^#a(\d+)$/); want = m ? +m[1] : null;   // ลิงก์ตรงไปกิจกรรม เปิดข้อนั้นแทนข้อแรก
+  chips(); await loadMeta(); await search(); await loadCart();
 }
 // ---------- หน้าแรก / สลับส่วน (#home · #pp · #a123 · #admin) ----------
 function view() {
@@ -308,16 +349,19 @@ async function search() {
 }
 function render() {
   const T = terms(), srt = $('#sort').value;
-  const R = [...results];
+  let R = [...results];
   const by = { n: (a, b) => a.document_id - b.document_id || a.no - b.no, pa: (a, b) => (a.price_value ?? 1e9) - (b.price_value ?? 1e9), pd: (a, b) => (b.price_value ?? -1) - (a.price_value ?? -1) };
   if (by[srt]) R.sort(by[srt]);
-  $('#count').textContent = `พบ ${R.length} กิจกรรม`;
+  const us = metaOk ? $('#ustat').value : '';
+  if (us) R = R.filter(a => (M(a)?.unit_status || 'none') === us);
+  $('#count').textContent = `พบ ${R.length} กิจกรรม` + (us ? ` · ${$('#ustat').selectedOptions[0].textContent}` : '');
   const exact = R.filter(r => r.matched_codes && r.matched_codes.length);
   const codeT = T.filter(t => /^[a-z]{0,4}_?[a-z0-9_]*\d{2,}$/i.test(t));
   $('#codehit').textContent = codeT.length ? (exact.length ? `รหัส ${codeT.join(', ').toUpperCase()} ตรงทั้งตัวใน ${exact.length} กิจกรรม` : `ไม่พบรหัส ${codeT.join(', ').toUpperCase()} แบบตรงทั้งตัว (แสดงผลที่มีคำนี้อยู่ในข้อความ)`) : '';
-  $('#list').innerHTML = R.length ? R.map(a => `<button class="it" data-id="${a.id}" aria-current="${cur && cur.id === a.id}"><span class="no">${a.no}</span><span class="t">${hl(a.title, T)}<small>หน้า ${esc(a.page)} · ${esc((cats.find(c => c[0] === a.category) || [, ''])[1])}${a.has_warning ? ' · <span class="wdot">⚠ มีข้อควรระวัง</span>' : ''}</small></span><span class="pr">${baht(a.price_value)} ฿</span></button>`).join('')
-    : '<div class="empty">ไม่พบกิจกรรมที่ตรงกับคำค้น ลองพิมพ์คำสั้นลง หรือเลือกหมวด "ทั้งหมด"</div>';
-  if (R.length && (!cur || !R.some(r => r.id === cur.id))) open(R[0].id, false);
+  $('#list').innerHTML = R.length ? R.map(a => `<button class="it" data-id="${a.id}" aria-current="${cur && cur.id === a.id}"><span class="no">${a.no}</span><span class="t">${hl(a.title, T)}<small>หน้า ${esc(a.page)} · ${esc((cats.find(c => c[0] === a.category) || [, ''])[1])}${a.has_warning ? ' · <span class="wdot">⚠ มีข้อควรระวัง</span>' : ''}${M(a)?.unit_status ? ` · <span class="us ${M(a).unit_status}">${US[M(a).unit_status]}</span>` : ''}</small></span><span class="pr">${baht(a.price_value)} ฿</span></button>`).join('')
+    : `<div class="empty">ไม่พบกิจกรรมที่ตรงกับคำค้น ลองพิมพ์คำสั้นลง หรือเลือกหมวด "ทั้งหมด"${us ? ' และ "ทุกกิจกรรม"' : ''}</div>`;
+  if (want) { open(want, false); want = null; }
+  else if (R.length && (!cur || !R.some(r => r.id === cur.id))) open(R[0].id, false);
 }
 function codesIn(text, T) {
   return hl(text, T).replace(/(^|[^A-Za-z0-9_<\/="#&;])([A-Z]{2,}_[A-Z0-9_]+|[A-Z]{3}\d{3}|[A-Z]\d{2,4}|\d{4,7})(?![A-Za-z0-9_])/g,
@@ -341,6 +385,7 @@ async function open(id, scroll = true) {
     <div class="fig3"><div class="price">${baht(a.price_value)}<span>บาท</span></div>
       ${a.price_text && !/^\d+\s*บาท$/.test(a.price_text) ? `<div class="note">ตามคู่มือ: ${esc(a.price_text)}</div>` : ''}
       <div class="btns"><button class="b p" id="add">${inC ? '✓ อยู่ในรายการแล้ว' : '+ เพิ่มในรายการเบิก'}</button><button class="b" id="cpy">คัดลอกสรุป</button></div></div></div>
+  <div id="svc"></div>
   ${W.length ? `<div class="warn"><b>⚠ ข้อควรระวัง: คู่มือต้นฉบับมีจุดที่ขัดกันเอง (${W.length})</b><ul>${W.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}
   <div class="sec"><h3>เงื่อนไขการเบิก / รหัสที่ใช้</h3><div class="txt">${codesIn(a.cond, T) || '<span class="note">ไม่มีข้อความเงื่อนไข</span>'}</div><p class="note">กดที่รหัสเพื่อดูว่ารหัสนั้นใช้ในกิจกรรมใดบ้าง</p></div>
   ${a.example ? `<div class="sec"><h3>ตัวอย่างชุดเบิก</h3><div class="txt">${codesIn(a.example, T)}</div></div>` : ''}
@@ -349,7 +394,64 @@ async function open(id, scroll = true) {
   <div class="sec"><h3>หมายเหตุจากหน้างาน (${(notes || []).length})</h3>
     <div id="notes">${(notes || []).map(n => `<div class="nt"><div class="h"><span>${esc(n.author_name || 'ไม่ระบุชื่อ')} · ${new Date(n.created_at).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })}</span>${n.user_id === me.id || me.role === 'admin' ? `<button class="b sm" data-del="${n.id}">ลบ</button>` : ''}</div><p>${esc(n.body)}</p></div>`).join('') || '<p class="note">ยังไม่มีหมายเหตุ เช่น "ส่งแล้วติด error P118 แก้โดย…"</p>'}</div>
     <form id="noteForm" style="margin-top:10px"><label class="note" for="noteBody">เพิ่มหมายเหตุ (ทุกคนในทีมเห็น · ห้ามใส่ข้อมูลผู้ป่วย)</label><textarea id="noteBody" maxlength="2000"></textarea><div style="margin-top:6px"><button class="b p sm" type="submit">บันทึกหมายเหตุ</button></div></form></div>`;
+  drawSvc();
   if (scroll && innerWidth <= 860) $('#det').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+// ---------- ข้อมูลการให้บริการ ----------
+const dt = v => new Date(v).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+function drawSvc(edit = false) {
+  const box = $('#svc'); if (!box || !cur) return;
+  if (!metaOk) { box.innerHTML = ''; return; }
+  const m = M(cur) || {}, E = canEdit();
+  if (edit && E) {
+    const o = (map, v, none) => `<option value="">${none}</option>` + Object.entries(map).map(([k, l]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${l}</option>`).join('');
+    box.innerHTML = `<form class="svc ef" id="metaForm"><div class="hd"><h3>แก้ไขข้อมูลการให้บริการ · ข้อ ${cur.no}</h3></div>
+      <div class="g2"><div><label for="mUs">สถานะของหน่วย</label><select id="mUs">${o(US, m.unit_status, 'ยังไม่ระบุ')}</select></div>
+        <div><label for="mUn">หมายเหตุหน่วย (เช่น ส่งต่อไปที่ไหน)</label><input id="mUn" maxlength="1000" value="${esc(m.unit_note)}"></div></div>
+      <div class="g2"><div><label for="mAge">กลุ่มเป้าหมาย / อายุ</label><input id="mAge" maxlength="300" value="${esc(m.age_text)}"></div>
+        <div><label for="mSex">เพศ</label><select id="mSex">${o(SEX, m.sex, 'ไม่ระบุ')}</select></div>
+        <div><label for="mRt">สิทธิ</label><input id="mRt" maxlength="300" value="${esc(m.rights_text)}"></div>
+        <div><label for="mFq">ความถี่</label><input id="mFq" maxlength="300" value="${esc(m.freq_text)}"></div>
+        <div><label for="mCh">ช่องทางเบิก / โปรแกรม</label><input id="mCh" maxlength="200" value="${esc(m.channel_text)}" placeholder="FDH / e-Claim"></div></div>
+      <label class="ck"><input type="checkbox" id="mVf" ${m.verified ? 'checked' : ''}><span>ตรวจช่องกลุ่มเป้าหมาย เพศ สิทธิ ความถี่ และช่องทางเบิก กับเอกสารทางการของ สปสช. แล้ว</span></label>
+      <label for="mAn">หมายเหตุผู้ดูแล (ทุกคนเห็นเด่นด้านบน · ใช้แทนการแก้ข้อความคู่มือ เช่น ราคาที่ประกาศใหม่)</label><textarea id="mAn" maxlength="2000">${esc(m.admin_note)}</textarea>
+      <p class="note">ห้ามใส่ข้อมูลผู้ป่วย · ทุกการแก้ไขถูกบันทึกในประวัติ</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="b p sm" type="submit">บันทึก</button><button class="b sm" type="button" id="mCancel">ยกเลิก</button></div>
+      <p class="msg err" id="mErr" hidden></p></form>`;
+    $('#mAge').focus({ preventScroll: true }); return;
+  }
+  const badge = m.verified ? '<span class="vf ok">✓ ตรวจสอบแล้ว</span>' : hasElig(m) ? '<span class="vf draft">ร่าง · ยังไม่ตรวจสอบ</span>' : '';
+  const row = (k, v) => `<dt>${k}</dt><dd>${v || '<span class="note">—</span>'}</dd>`;
+  const foot = m.verified ? `ตรวจสอบกับเอกสารทางการโดย ${esc(m.verified_by_name)} · ${dt(m.verified_at)}`
+    : hasElig(m) ? `ที่มา: ${esc(m.source || 'กรอกโดยทีม')} · ใช้อ้างอิงเบื้องต้น ตรวจกับประกาศ สปสช. ก่อนส่งเบิก` : 'ยังไม่มีข้อมูล';
+  box.innerHTML = `${m.admin_note ? `<div class="anote"><b>หมายเหตุผู้ดูแล</b>${esc(m.admin_note)}</div>` : ''}
+    <div class="svc"><div class="hd"><h3>ข้อมูลการให้บริการ</h3>${badge}${E ? '<button class="b sm" id="mEdit">แก้ไข</button><button class="b sm" id="mHist">ดูประวัติ</button>' : ''}</div>
+    <dl class="kv">${row('สถานะของหน่วย', m.unit_status ? `<span class="us ${m.unit_status}">${US[m.unit_status]}</span>${m.unit_note ? ' ' + esc(m.unit_note) : ''}` : m.unit_note ? esc(m.unit_note) : '<span class="note">ยังไม่ระบุ</span>')}
+      ${row('กลุ่มเป้าหมาย/อายุ', esc(m.age_text))}${row('เพศ', SEX[m.sex] || '')}${row('สิทธิ', esc(m.rights_text))}${row('ความถี่', esc(m.freq_text))}${row('ช่องทางเบิก', esc(m.channel_text))}</dl>
+    <p class="note" style="margin:8px 0 0">${foot}${m.updated_by_name ? ` · แก้ล่าสุดโดย ${esc(m.updated_by_name)} ${dt(m.updated_at)}` : ''}</p><div id="histBox"></div></div>`;
+}
+async function saveMeta(row) {
+  return sb.from('activity_meta').upsert(row, { onConflict: 'document_id,no' });
+}
+async function showHist() {
+  const { data, error } = await sb.from('activity_meta_log').select('*').eq('document_id', cur.document_id).eq('no', cur.no).order('changed_at', { ascending: false }).limit(50);
+  const v = (f, x) => x == null || x === '' ? '(ว่าง)' : f === 'unit_status' ? US[x] || x : f === 'sex' ? SEX[x] || x : f === 'verified' ? (x === 'true' ? 'ใช่' : 'ไม่') : x;
+  $('#histBox').innerHTML = error ? `<p class="note">${esc(error.message)}</p>` : (data || []).length
+    ? `<ul class="hist">${data.map(h => `<li>${dt(h.changed_at)} · <b>${esc(h.changed_by_name || 'ไม่ระบุ')}</b> แก้${FIELD[h.field] || esc(h.field)}: ${esc(v(h.field, h.old_value))} → ${esc(v(h.field, h.new_value))}</li>`).join('')}</ul>`
+    : '<p class="note">ยังไม่มีการแก้ไข (ข้อมูลร่างที่นำเข้าโดยระบบไม่แสดงในประวัติ)</p>';
+}
+async function loadManage() {
+  if (!metaOk) return;
+  if (!allActs.length) { const { data } = await sb.from('activities').select('id,document_id,no,title').order('no'); allActs = data || []; }
+  const f = $('#mf').value, N = allActs.length, ms = allActs.map(M);
+  const cnt = k => ms.filter(m => m?.unit_status === k).length;
+  $('#kpis').innerHTML = `<div><b>${ms.filter(m => m?.unit_status).length}/${N}</b>ระบุสถานะแล้ว</div><div><b>${cnt('own')}</b>หน่วยเราทำ</div><div><b>${cnt('refer')}</b>ส่งต่อ</div><div><b>${cnt('na')}</b>ไม่เกี่ยวกับหน่วย</div><div><b>${ms.filter(m => m?.verified).length}/${N}</b>ตรวจสอบแล้ว</div>`;
+  const rows = allActs.filter(a => { const m = M(a); return !f || (f === 'none' ? !m?.unit_status : f === 'draft' ? !m?.verified : m?.unit_status === f); });
+  $('#macts').innerHTML = rows.map(a => { const m = M(a) || {};
+    return `<tr><td data-l="ข้อ">${a.no}</td><td data-l="กิจกรรม">${esc(a.title)}</td>
+    <td data-l="สถานะ"><select data-us="${a.document_id}:${a.no}" aria-label="สถานะของหน่วย ข้อ ${a.no}"><option value="">ยังไม่ระบุ</option>${Object.entries(US).map(([k, l]) => `<option value="${k}" ${m.unit_status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+    <td data-l="ข้อมูล">${m.verified ? '<span class="vf ok">✓ ตรวจสอบแล้ว</span>' : hasElig(m) ? '<span class="vf draft">ร่าง</span>' : '<span class="note">ไม่มี</span>'}</td>
+    <td data-l=""><a class="b sm" style="display:inline-flex;align-items:center;text-decoration:none" href="#a${a.id}">เปิด</a></td></tr>`; }).join('') || '<tr><td colspan="5" class="note">ไม่มีรายการ</td></tr>';
 }
 async function copy(text, btn) { const o = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = 'คัดลอกแล้ว'; } catch (e) { btn.textContent = 'คัดลอกไม่ได้'; } setTimeout(() => btn.textContent = o, 1500); }
 const summary = a => `${a.no}. ${a.title}\nราคา: ${a.price_text || baht(a.price_value) + ' บาท'}\nเงื่อนไข:\n${a.cond}\n${a.example ? 'ตัวอย่างชุดเบิก:\n' + a.example : ''}${(a.warnings || []).length ? '\nข้อควรระวัง:\n- ' + a.warnings.join('\n- ') : ''}\n(คู่มือหน้า ${a.page})`;
@@ -367,6 +469,7 @@ function drawCart() {
 
 // ---------- ผู้ดูแล ----------
 async function loadAdmin() {
+  await loadMeta(); loadManage();
   const [{ data: users }, { data: stats, error: se }] = await Promise.all([
     sb.from('profiles').select('*').order('status').order('created_at', { ascending: false }), sb.rpc('admin_search_stats', { days: 30 })]);
   const st = { pending: 'รออนุมัติ', approved: 'อนุมัติแล้ว', rejected: 'ไม่อนุญาต' };
@@ -395,12 +498,31 @@ document.addEventListener('click', async e => {
   if (t.id === 'cc') { const tot = cart.reduce((s, x) => s + (x.activities?.price_value || 0), 0); return copy(cart.map(x => `${x.activities.no}. ${x.activities.title} — ${baht(x.activities.price_value)} บาท`).join('\n') + `\nรวม ${baht(tot)} บาท`, t); }
   if (t.dataset.del) { if (t.dataset.confirm !== '1') { t.dataset.confirm = '1'; t.textContent = 'กดอีกครั้งเพื่อลบ'; return; }
     await sb.from('notes').delete().eq('id', +t.dataset.del); open(cur.id, false); return; }
+  if (t.id === 'mEdit') { drawSvc(true); return; }
+  if (t.id === 'mCancel') { drawSvc(); return; }
+  if (t.id === 'mHist') { showHist(); return; }
   if (t.dataset.set) { const { error } = await sb.rpc('admin_set_user', { target: t.dataset.set, new_status: t.dataset.s, new_role: null }); if (error) alertBox(error.message); loadAdmin(); return; }
 });
 document.addEventListener('change', async e => {
+  if (e.target.dataset.us) {
+    const [d, n] = e.target.dataset.us.split(':').map(Number), s = e.target;
+    const { error } = await saveMeta({ document_id: d, no: n, unit_status: s.value || null });
+    if (error) { alertBox('บันทึกไม่สำเร็จ: ' + error.message); }
+    await loadMeta(); loadManage(); return;
+  }
+  if (e.target.id === 'mf') { loadManage(); return; }
   if (e.target.dataset.role) { const { error } = await sb.rpc('admin_set_user', { target: e.target.dataset.role, new_status: 'approved', new_role: e.target.value }); if (error) alertBox(error.message); loadAdmin(); }
 });
 document.addEventListener('submit', async e => {
+  if (e.target.id === 'metaForm') {
+    e.preventDefault(); if (!cur) return;
+    const val = id => $('#' + id).value.trim();
+    const { error } = await saveMeta({ document_id: cur.document_id, no: cur.no, unit_status: val('mUs') || null, unit_note: val('mUn'),
+      age_text: val('mAge'), sex: val('mSex') || null, rights_text: val('mRt'), freq_text: val('mFq'), channel_text: val('mCh'),
+      admin_note: val('mAn'), verified: $('#mVf').checked });
+    if (error) { const m = $('#mErr'); m.hidden = false; m.textContent = 'บันทึกไม่สำเร็จ: ' + error.message; return; }
+    await loadMeta(); drawSvc(); render(); return;
+  }
   if (e.target.id !== 'noteForm') return; e.preventDefault();
   const body = $('#noteBody').value.trim(); if (!body || !cur) return;
   const { error } = await sb.from('notes').insert({ activity_id: cur.id, body });
@@ -411,6 +533,7 @@ function alertBox(m) { const d = $('#count'); d.textContent = m; d.style.color =
 $('#sf').addEventListener('submit', e => e.preventDefault());
 let tm; $('#q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(search, 250); });
 $('#sort').addEventListener('change', render);
+$('#ustat').addEventListener('change', render);
 $('#doc').addEventListener('change', () => { docId = $('#doc').value ? +$('#doc').value : null; search(); });
 addEventListener('hashchange', () => { if (me?.status !== 'approved') return; view(); const m = location.hash.match(/^#a(\d+)$/); if (m && +m[1] !== cur?.id) open(+m[1], false); });
 
